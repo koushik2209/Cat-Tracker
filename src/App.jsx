@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Flame, Calendar, TrendingUp, CheckCircle2, Circle, Trophy, Target, BarChart3, ChevronLeft, ChevronRight, Sun, Moon, Coffee, BookOpen, Info } from 'lucide-react';
+import { Flame, Calendar, TrendingUp, CheckCircle2, Circle, Trophy, Target, BarChart3, ChevronLeft, ChevronRight, Sun, Moon, Coffee, BookOpen, Info, Hash, Ruler } from 'lucide-react';
 
 const STORAGE_KEY = 'cat2026-tracker-v2';
 const EXAM_DATE = '2026-11-29';
@@ -386,6 +386,241 @@ const WEEKLY_TEMPLATE = [
   { day: 'Saturday', type: '🔥 Abs Only — Rest Day', color: '#f4a261', items: ['Gym (abs only): Hanging Leg Raises + Cable Crunches + Plank', 'Zero studying — deliberate rest day', 'Casual reading allowed if you want, nothing CAT-specific required'] },
 ];
 
+// ═══════════════════════════════════════════════════════
+// QA REFERENCE DATA — squares, cubes, powers + mensuration
+// ═══════════════════════════════════════════════════════
+
+const SUP_DIGITS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function sup(n) { return String(n).split('').map(d => SUP_DIGITS[d] || d).join(''); }
+
+function rangeVals(start, end, fn) {
+  const out = [];
+  for (let n = start; n <= end; n++) out.push({ label: `${n}${fn === 'sq' ? '²' : '³'}`, value: fn === 'sq' ? n * n : n * n * n });
+  return out;
+}
+function powersOf(base, maxExp) {
+  const out = [];
+  for (let e = 1; e <= maxExp; e++) out.push({ label: `${base}${sup(e)}`, value: Math.pow(base, e) });
+  return out;
+}
+
+const SQUARES_1_50 = rangeVals(1, 50, 'sq');
+const CUBES_1_20 = rangeVals(1, 20, 'cube');
+const POWERS_2 = powersOf(2, 12);
+const POWERS_3 = powersOf(3, 8);
+const POWERS_5 = powersOf(5, 6);
+const POWERS_6 = powersOf(6, 5);
+const POWERS_7 = powersOf(7, 4);
+const POWERS_11 = powersOf(11, 4);
+
+// ─── Mensuration: solids + plane figures, formulas + tiny inline SVG diagrams ───
+const D_STROKE = '#7070a0';
+const D_DASH = '#5858a0';
+
+const MENSURATION_SOLIDS = [
+  {
+    name: 'Cylinder', color: '#fb923c',
+    formulas: ['Volume = π r² h', 'Curved Surface Area = 2 π r h', 'Total Surface Area = 2 π r (r + h)'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <ellipse cx="70" cy="22" rx="38" ry="13" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <path d="M 32 22 L 32 88 A 38 13 0 0 0 108 88 L 108 22" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="22" x2="108" y2="22" stroke="#fb923c" strokeWidth="1.5" strokeDasharray="3,2" />
+        <text x="84" y="18" fontSize="11" fill="#fb923c" fontWeight="700">r</text>
+        <line x1="118" y1="22" x2="118" y2="88" stroke="#60a5fa" strokeWidth="1.5" />
+        <text x="122" y="58" fontSize="11" fill="#60a5fa" fontWeight="700">h</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Cone', color: '#a78bfa',
+    formulas: ['l = √(r² + h²)', 'Volume = (1/3) π r² h', 'Curved Surface Area = π r l', 'Total Surface Area = π r l + π r²'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <ellipse cx="70" cy="88" rx="38" ry="13" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="10" x2="32" y2="88" stroke={D_STROKE} strokeWidth="1.5" />
+        <line x1="70" y1="10" x2="108" y2="88" stroke="#a78bfa" strokeWidth="1.5" />
+        <text x="92" y="52" fontSize="11" fill="#a78bfa" fontWeight="700">l</text>
+        <line x1="70" y1="10" x2="70" y2="88" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="3,2" />
+        <text x="74" y="52" fontSize="11" fill="#60a5fa" fontWeight="700">h</text>
+        <line x1="70" y1="88" x2="108" y2="88" stroke="#fb923c" strokeWidth="1.5" strokeDasharray="3,2" />
+        <text x="86" y="102" fontSize="11" fill="#fb923c" fontWeight="700">r</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Cube', color: '#34d399',
+    formulas: ['Volume = a³', 'Lateral Surface Area = 4 a²', 'Total Surface Area = 6 a²'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <polygon points="30,80 30,30 75,20 75,70" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <polygon points="75,20 110,32 110,82 75,70" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <polygon points="30,80 75,70 110,82 65,92" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="10" y="58" fontSize="11" fill="#34d399" fontWeight="700">a</text>
+        <line x1="20" y1="30" x2="20" y2="80" stroke="#34d399" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Cuboid', color: '#60a5fa',
+    formulas: ['Volume = l × b × h', 'Lateral Surface Area = 2 h (l + b)', 'Total Surface Area = 2 (l·b + b·h + h·l)'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <polygon points="26,82 26,26 68,16 68,72" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <polygon points="68,16 116,28 116,84 68,72" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <polygon points="26,82 68,72 116,84 74,94" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="4" y="56" fontSize="10.5" fill="#60a5fa" fontWeight="700">h</text>
+        <text x="88" y="18" fontSize="10.5" fill="#fb923c" fontWeight="700">l</text>
+        <text x="98" y="60" fontSize="10.5" fill="#f87171" fontWeight="700">b</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Sphere', color: '#f87171',
+    formulas: ['Volume = (4/3) π r³', 'Surface Area = 4 π r²'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <circle cx="70" cy="55" r="42" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <ellipse cx="70" cy="55" rx="42" ry="13" stroke={D_DASH} strokeWidth="1" strokeDasharray="3,2" fill="none" />
+        <line x1="70" y1="55" x2="112" y2="55" stroke="#f87171" strokeWidth="1.5" />
+        <text x="86" y="50" fontSize="11" fill="#f87171" fontWeight="700">r</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Hemisphere', color: '#2dd4bf',
+    formulas: ['Volume = (2/3) π r³', 'Curved Surface Area = 2 π r²', 'Total Surface Area = 3 π r²'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <path d="M 28 65 A 42 42 0 0 1 112 65" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <ellipse cx="70" cy="65" rx="42" ry="13" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="65" x2="112" y2="65" stroke="#2dd4bf" strokeWidth="1.5" />
+        <text x="86" y="62" fontSize="11" fill="#2dd4bf" fontWeight="700">r</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Frustum of a Cone', color: '#c084fc',
+    formulas: ['l = √(h² + (R − r)²)', 'Volume = (1/3) π h (R² + r² + R r)', 'Curved Surface Area = π (R + r) l', 'Total Surface Area = π (R + r) l + π R² + π r²'],
+    diagram: (
+      <svg viewBox="0 0 140 110" width="100%" height="100">
+        <ellipse cx="70" cy="18" rx="22" ry="9" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <ellipse cx="70" cy="88" rx="42" ry="13" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="48" y1="18" x2="28" y2="88" stroke={D_STROKE} strokeWidth="1.5" />
+        <line x1="92" y1="18" x2="112" y2="88" stroke="#c084fc" strokeWidth="1.5" />
+        <text x="104" y="55" fontSize="10.5" fill="#c084fc" fontWeight="700">l</text>
+        <text x="76" y="14" fontSize="10" fill="#fb923c" fontWeight="700">r</text>
+        <text x="94" y="84" fontSize="10" fill="#60a5fa" fontWeight="700">R</text>
+        <line x1="70" y1="18" x2="70" y2="88" stroke={D_DASH} strokeWidth="1" strokeDasharray="3,2" />
+        <text x="52" y="55" fontSize="10.5" fill="#f87171" fontWeight="700">h</text>
+      </svg>
+    ),
+  },
+];
+
+const MENSURATION_PLANE = [
+  {
+    name: 'Rectangle', color: '#fb923c',
+    formulas: ['Area = l × b', 'Perimeter = 2 × (l + b)'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <rect x="20" y="20" width="100" height="50" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="65" y="16" fontSize="11" fill="#fb923c" fontWeight="700">l</text>
+        <text x="8" y="49" fontSize="11" fill="#60a5fa" fontWeight="700">b</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Square', color: '#34d399',
+    formulas: ['Area = a²', 'Perimeter = 4 × a'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <rect x="35" y="15" width="60" height="60" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="60" y="11" fontSize="11" fill="#34d399" fontWeight="700">a</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Trapezium (Trapezoid)', color: '#60a5fa',
+    formulas: ['Area = ((a + b) / 2) × h', 'Perimeter = a + b + c + d'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <polygon points="45,15 95,15 120,72 20,72" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="65" y="11" fontSize="11" fill="#60a5fa" fontWeight="700">a</text>
+        <text x="65" y="86" fontSize="11" fill="#fb923c" fontWeight="700">b</text>
+        <line x1="45" y1="15" x2="45" y2="72" stroke={D_DASH} strokeWidth="1" strokeDasharray="3,2" />
+        <text x="30" y="47" fontSize="10.5" fill="#f87171" fontWeight="700">h</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Rhombus', color: '#f87171',
+    formulas: ['Area = a × h = (d₁ × d₂) / 2', 'Perimeter = 4 × a'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <polygon points="70,10 115,45 70,80 25,45" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="25" y1="45" x2="115" y2="45" stroke="#fb923c" strokeWidth="1" strokeDasharray="3,2" />
+        <text x="88" y="42" fontSize="10" fill="#fb923c" fontWeight="700">d₁</text>
+        <line x1="70" y1="10" x2="70" y2="80" stroke="#60a5fa" strokeWidth="1" strokeDasharray="3,2" />
+        <text x="74" y="28" fontSize="10" fill="#60a5fa" fontWeight="700">d₂</text>
+        <text x="40" y="24" fontSize="11" fill="#f87171" fontWeight="700">a</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Parallelogram', color: '#a78bfa',
+    formulas: ['Area = base × height = b × h', 'Perimeter = 2 × (a + b)'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <polygon points="40,15 120,15 100,72 20,72" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <text x="76" y="11" fontSize="11" fill="#a78bfa" fontWeight="700">b</text>
+        <text x="24" y="46" fontSize="11" fill="#fb923c" fontWeight="700">a</text>
+        <line x1="40" y1="15" x2="40" y2="72" stroke={D_DASH} strokeWidth="1" strokeDasharray="3,2" />
+        <text x="44" y="46" fontSize="10.5" fill="#f87171" fontWeight="700">h</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Kite', color: '#2dd4bf',
+    formulas: ['Area = (d₁ × d₂) / 2', 'Perimeter = 2 × (a + b)'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <polygon points="70,6 105,35 70,84 35,35" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="6" x2="70" y2="84" stroke="#fb923c" strokeWidth="1" strokeDasharray="3,2" />
+        <text x="74" y="22" fontSize="10" fill="#fb923c" fontWeight="700">d₁</text>
+        <line x1="35" y1="35" x2="105" y2="35" stroke="#60a5fa" strokeWidth="1" strokeDasharray="3,2" />
+        <text x="88" y="32" fontSize="10" fill="#60a5fa" fontWeight="700">d₂</text>
+        <text x="46" y="18" fontSize="10.5" fill="#2dd4bf" fontWeight="700">a</text>
+        <text x="46" y="66" fontSize="10.5" fill="#f87171" fontWeight="700">b</text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Circle', color: '#f4a261',
+    formulas: ['Area = π × r²', 'Circumference (perimeter) = 2 × π × r = π × d'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <circle cx="70" cy="45" r="35" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="45" x2="105" y2="45" stroke="#f4a261" strokeWidth="1.5" />
+        <text x="82" y="41" fontSize="11" fill="#f4a261" fontWeight="700">r</text>
+        <line x1="35" y1="45" x2="105" y2="45" stroke={D_DASH} strokeWidth="1" strokeDasharray="3,2" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Equilateral Triangle', color: '#c084fc',
+    formulas: ['h = (√3 / 2) × a', 'Area = (√3 / 4) × a²', 'Perimeter = 3 × a'],
+    diagram: (
+      <svg viewBox="0 0 140 90" width="100%" height="80">
+        <polygon points="70,10 115,78 25,78" stroke={D_STROKE} strokeWidth="1.5" fill="none" />
+        <line x1="70" y1="10" x2="70" y2="78" stroke="#60a5fa" strokeWidth="1" strokeDasharray="3,2" />
+        <text x="74" y="48" fontSize="10.5" fill="#60a5fa" fontWeight="700">h</text>
+        <text x="46" y="40" fontSize="11" fill="#c084fc" fontWeight="700">a</text>
+      </svg>
+    ),
+  },
+];
+
 export default function App() {
   const [data, setData] = useState({});
   const [selectedDate, setSelectedDate] = useState(todayStr());
@@ -667,6 +902,8 @@ export default function App() {
           { id: 'today', label: 'Checklist', icon: <CheckCircle2 size={13} /> },
           { id: 'week', label: 'Weekly Plan', icon: <Calendar size={13} /> },
           { id: 'progress', label: 'Progress', icon: <BarChart3 size={13} /> },
+          { id: 'numbers', label: 'Squares/Cubes', icon: <Hash size={13} /> },
+          { id: 'mensuration', label: 'Mensuration', icon: <Ruler size={13} /> },
           { id: 'full', label: 'Full Timetable', icon: <BookOpen size={13} /> },
         ].map(tab => (
           <button key={tab.id} onClick={() => setView(tab.id)} style={{
@@ -911,7 +1148,7 @@ export default function App() {
               const possibleCount = last7.filter(d => getTasksForDate(d).some(t => t.id === cat)).length;
               if (possibleCount === 0) return null;
               const pct = Math.round((doneCount / possibleCount) * 100);
-              const meta = { gym: ['🏋️ Gym', '#2dd4bf'], varc: ['📖 VARC', '#60a5fa'], dilr: ['🧩 DILR', '#a78bfa'], quant: ['🔢 Quant', '#fb923c'], errorlog: ['📝 Error Log', '#f87171'], mock: ['🎯 Mocks', '#ff5050'] }[cat];
+              const meta = { gym: ['🏋️ Gym', '#2dd4bf'], varc: ['📖 VARC', '#60a5fa'], qa_class: ['🔢 QA Class', '#fb923c'], qa_dpp: ['📝 QA DPP', '#f97316'], lrdi_class: ['🧩 LRDI Class', '#a78bfa'], lrdi_dpp: ['🧩 LRDI DPP', '#8b5cf6'], errorlog: ['📝 Error Log', '#f87171'], mock: ['🎯 Mocks', '#ff5050'] }[cat];
               return (
                 <div key={cat} style={{ background: '#13131e', borderRadius: 8, padding: '9px 12px', border: '1px solid #222238' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
@@ -931,6 +1168,36 @@ export default function App() {
               <span style={{ fontSize: 12, color: '#f4a261', fontWeight: 600 }}>Streak reset — that's fine. Today's a fresh start.</span>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ─────────── SQUARES / CUBES / POWERS VIEW ─────────── */}
+      {view === 'numbers' && (
+        <div style={{ padding: 18 }}>
+          <div style={{ fontSize: 11, color: '#7070a0', marginBottom: 16, lineHeight: 1.5 }}>
+            Quick-reference squares, cubes and powers — memorize for QA speed.
+          </div>
+          <NumberSection title="Squares (1–50)" color="#fb923c" pairs={SQUARES_1_50} columns={5} />
+          <NumberSection title="Cubes (1–20)" color="#60a5fa" pairs={CUBES_1_20} columns={5} />
+          <NumberSection title="Powers of 2 (2¹–2¹²)" color="#a78bfa" pairs={POWERS_2} columns={4} />
+          <NumberSection title="Powers of 3 (3¹–3⁸)" color="#2dd4bf" pairs={POWERS_3} columns={4} />
+          <NumberSection title="Powers of 5 (5¹–5⁶)" color="#f87171" pairs={POWERS_5} columns={3} />
+          <NumberSection title="Powers of 6 (6¹–6⁵)" color="#f4a261" pairs={POWERS_6} columns={5} />
+          <NumberSection title="Powers of 7 (7¹–7⁴)" color="#34d399" pairs={POWERS_7} columns={4} />
+          <NumberSection title="Powers of 11 (11¹–11⁴)" color="#c084fc" pairs={POWERS_11} columns={4} />
+        </div>
+      )}
+
+      {/* ─────────── MENSURATION FORMULAS VIEW ─────────── */}
+      {view === 'mensuration' && (
+        <div style={{ padding: 18 }}>
+          <div style={{ fontSize: 11, color: '#7070a0', marginBottom: 16, lineHeight: 1.5 }}>
+            Volume / surface area / area / perimeter formulas with quick diagrams.
+          </div>
+          <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 700, color: '#9090c0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Solids</div>
+          {MENSURATION_SOLIDS.map(shape => <MensurationCard key={shape.name} shape={shape} />)}
+          <div style={{ margin: '14px 0 8px', fontSize: 11, fontWeight: 700, color: '#9090c0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Plane Figures</div>
+          {MENSURATION_PLANE.map(shape => <MensurationCard key={shape.name} shape={shape} />)}
         </div>
       )}
 
@@ -1022,6 +1289,42 @@ const badgeStyle = (color) => ({ fontSize: 10, fontWeight: 700, padding: '3px 9p
 const nutCellStyle = { background: '#0a1218', border: '1px solid #1a2a35', borderRadius: 7, padding: '6px 4px', textAlign: 'center' };
 const nutValueStyle = (color) => ({ fontSize: 11, fontWeight: 800, color, lineHeight: 1.2 });
 const nutLabelStyle = { fontSize: 9, color: '#5060a0', marginTop: 2 };
+
+function NumberSection({ title, color, pairs, columns = 4 }) {
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: '#9090c0', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>{title}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 6 }}>
+        {pairs.map((p, i) => (
+          <div key={i} style={{ background: '#13131e', border: '1px solid #222238', borderRadius: 7, padding: '6px 4px', textAlign: 'center' }}>
+            <div style={{ fontSize: 10.5, color, fontWeight: 700 }}>{p.label}</div>
+            <div style={{ fontSize: 11.5, color: '#e0e0f0', fontWeight: 800 }}>{p.value.toLocaleString()}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MensurationCard({ shape }) {
+  return (
+    <div style={{ background: '#13131e', borderRadius: 10, marginBottom: 10, border: '1px solid #222238', overflow: 'hidden' }}>
+      <div style={{ padding: '9px 14px', background: `${shape.color}15`, borderBottom: `1px solid ${shape.color}30` }}>
+        <span style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>{shape.name}</span>
+      </div>
+      <div style={{ padding: '10px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div style={{ flexShrink: 0, width: 100 }}>{shape.diagram}</div>
+        <div style={{ flex: 1 }}>
+          {shape.formulas.map((f, i) => (
+            <div key={i} style={{ fontSize: 11, color: '#9090b8', padding: '3px 0', display: 'flex', gap: 6 }}>
+              <span style={{ color: shape.color }}>›</span> {f}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function StatCard({ icon, value, label, color }) {
   return (
