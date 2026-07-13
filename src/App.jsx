@@ -621,6 +621,57 @@ const MENSURATION_PLANE = [
   },
 ];
 
+// ─── Percentages ↔ Fractions: quick-reference conversion tables ───
+const PCT_BASIC = [
+  { label: '1', value: '100%' },
+  { label: '1/2', value: '50%' },
+  { label: '1/3', value: '33⅓%' },
+  { label: '2/3', value: '66⅔%' },
+  { label: '1/4', value: '25%' },
+  { label: '1/5', value: '20%' },
+  { label: '1/6', value: '16⅔%' },
+  { label: '5/6', value: '83⅓%' },
+  { label: '1/7', value: '14 2/7%' },
+  { label: '1/8', value: '12½%' },
+  { label: '1/9', value: '11 1/9%' },
+  { label: '1/10', value: '10%' },
+  { label: '1/11', value: '9 1/11%' },
+  { label: '1/12', value: '8⅓%' },
+  { label: '1/13', value: '7 9/13%' },
+  { label: '1/14', value: '7 1/7%' },
+  { label: '1/15', value: '6⅔%' },
+  { label: '1/16', value: '6¼%' },
+];
+
+const PCT_SEVENTHS = [
+  { label: '1/7', value: '14 2/7% ≈ 14.28%' },
+  { label: '2/7', value: '28 4/7% ≈ 28.56%' },
+  { label: '3/7', value: '42 6/7% ≈ 42.84%' },
+  { label: '4/7', value: '57 1/7% ≈ 57.12%' },
+  { label: '5/7', value: '71 3/7% ≈ 71.40%' },
+  { label: '6/7', value: '85 5/7% ≈ 85.68%' },
+];
+
+const PCT_EIGHTHS = [
+  { label: '1/8', value: '12.5%' },
+  { label: '1/4', value: '25%' },
+  { label: '3/8', value: '37.5%' },
+  { label: '1/2', value: '50%' },
+  { label: '5/8', value: '62.5%' },
+  { label: '3/4', value: '75%' },
+  { label: '7/8', value: '87.5%' },
+];
+
+const PCT_NINTHS_ELEVENTHS = [
+  { label: '1/9', value: '11.11%' },
+  { label: '2/9', value: '22.22%' },
+  { label: '4/9', value: '44.44%' },
+  { label: '1/11', value: '9.09%' },
+  { label: '2/11', value: '18.18%' },
+  { label: '3/11', value: '27.27%' },
+  { label: '4/11', value: '36.36%' },
+];
+
 export default function App() {
   const [data, setData] = useState({});
   const [selectedDate, setSelectedDate] = useState(todayStr());
@@ -1198,6 +1249,12 @@ export default function App() {
           {MENSURATION_SOLIDS.map(shape => <MensurationCard key={shape.name} shape={shape} />)}
           <div style={{ margin: '14px 0 8px', fontSize: 11, fontWeight: 700, color: '#9090c0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Plane Figures</div>
           {MENSURATION_PLANE.map(shape => <MensurationCard key={shape.name} shape={shape} />)}
+
+          <div style={{ margin: '14px 0 8px', fontSize: 11, fontWeight: 700, color: '#9090c0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Percentages ↔ Fractions</div>
+          <NumberSection title="Basic Conversions" color="#2dd4bf" pairs={PCT_BASIC} columns={3} />
+          <NumberSection title="Multiples of 1/7" color="#34d399" pairs={PCT_SEVENTHS} columns={2} />
+          <NumberSection title="Eighths" color="#f4a261" pairs={PCT_EIGHTHS} columns={3} />
+          <NumberSection title="Ninths & Elevenths" color="#c084fc" pairs={PCT_NINTHS_ELEVENTHS} columns={3} />
         </div>
       )}
 
